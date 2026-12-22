@@ -14,7 +14,7 @@ if [ -z "${PYTHON_EXE:-}" ]; then
 fi
 
 usage() {
-    echo "Usage: $0 {--install|--list|--train|--play|--export|--share|--view|--benchmark} [arguments]"
+    echo "Usage: $0 {--install|--list|--train|--play|--export|--share|--view|--benchmark|--robot} [arguments]"
 }
 
 case "${1:-}" in
@@ -48,6 +48,11 @@ case "${1:-}" in
     -b|--benchmark)
         shift
         exec "${PYTHON_EXE}" "${CYCLOTRON_ROOT}/scripts/benchmark.py" "$@"
+        ;;
+    -r|--robot)
+        shift
+        PYTHONPATH="${CYCLOTRON_ROOT}/source/cyclotron${PYTHONPATH:+:$PYTHONPATH}" \
+            exec "${PYTHON_EXE}" -m cyclotron.robot_runtime "$@"
         ;;
     *)
         usage
