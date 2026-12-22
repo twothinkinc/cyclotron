@@ -53,6 +53,8 @@ with simple commands for each step. Each stage name links to its quick start bel
 - **[Export](#export-a-policy)** [[docs](docs/export.md)] — `--export` turns a
   checkpoint into a verified `policy.onnx` bundle for the robot and the
   viewer, for anyone deploying or publishing a trained run.
+- **[Robot](#run-on-the-robot)** [[docs](docs/robot.md)] — `--robot` runs an
+  exported velocity policy on Asimov 1, for anyone deploying a stock task.
 - **[Share](#share-your-policy)** [[docs](docs/share.md)] — `--share` uploads a
   run to the Hugging Face Hub with a model card, for policies that are ready
   to hand to others.
@@ -226,6 +228,26 @@ cyclotron.
 
 To watch the exported policy in the browser, pass the run folder to
 [`--view`](#view-a-policy).
+
+<a id="run-on-the-robot"></a>
+
+## Run on the robot ([docs](docs/robot.md))
+
+Run an exported stock velocity policy on Asimov 1. The runtime builds the
+observation the task trained, checks `policy.onnx` against that contract, and
+streams joint targets through the Menlo SDK. It does not send a velocity to the
+firmware's own walking policy.
+
+```bash
+./cyclotron.sh --robot \
+    --policy logs/rsl_rl/<experiment_name>/<run>/exported/policy.onnx \
+    --host 192.168.22.32
+```
+
+An operator command is UDP JSON `{"vx": 0.3, "vy": 0.0, "yaw": 0.0}` on port
+3131. `vx` and `vy` are body-frame m/s and `yaw` is body-frame rad/s. After
+half a second with no packet the command becomes zero and the policy is asked
+to balance in place.
 
 <a id="share-your-policy"></a>
 
